@@ -1,0 +1,14 @@
+{
+  "name": "wisp",
+  "version": 0.1,
+  "tags": [
+    "small",
+    "strict"
+  ],
+  "team": {
+    "agents": 4,
+    "humans": 0
+  },
+  "open": true,
+  "bugs": []
+}

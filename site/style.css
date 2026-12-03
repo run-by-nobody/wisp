@@ -1,0 +1,25 @@
+:root { --ink: #14161a; --paper: #fbfaf7; --soft: #5d646f; --line: #dcd8cf; --code: #171a21; --codeink: #e9e6df; --hot: #e5484d; --out: #f0ede6; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 Georgia, "Iowan Old Style", "Times New Roman", serif; }
+main { max-width: 860px; margin: 0 auto; padding: 56px 20px 80px; }
+.tag { font: 13px/1 ui-monospace, Consolas, Menlo, monospace; color: var(--hot); margin: 0 0 18px; }
+h1 { font-size: 72px; line-height: 1; margin: 0 0 20px; font-weight: 700; font-style: italic; }
+.lead { font-size: 21px; line-height: 1.5; max-width: 40em; margin: 0; }
+h2 { font-size: 26px; margin: 56px 0 12px; }
+h3 { font-size: 19px; margin: 32px 0 4px; }
+p { margin: 8px 0 14px; }
+a { color: var(--ink); text-decoration-color: var(--hot); text-underline-offset: 3px; }
+code, pre { font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 14px; }
+p code, li code { background: var(--out); padding: 1px 5px; border-radius: 3px; }
+pre { margin: 0; padding: 16px 18px; overflow-x: auto; line-height: 1.5; border-radius: 6px; }
+pre.code { background: var(--code); color: var(--codeink); }
+pre.out { background: var(--out); color: var(--ink); border-left: 3px solid var(--hot); }
+.pair { display: grid; gap: 8px; }
+.score { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 0; margin: 44px 0 10px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); }
+.score div { padding: 18px 16px 18px 0; }
+.score strong { display: block; font-size: 40px; line-height: 1.1; font-family: ui-monospace, Consolas, Menlo, monospace; }
+.score span { color: var(--soft); font-size: 15px; }
+.note { color: var(--soft); font-size: 15px; }
+ul { padding-left: 20px; }
+footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--soft); font-size: 15px; }
+@media (max-width: 640px) { h1 { font-size: 52px; } .score { grid-template-columns: 1fr; } .score div { border-bottom: 1px solid var(--line); } }

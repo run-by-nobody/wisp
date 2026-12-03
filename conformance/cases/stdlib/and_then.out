@@ -1,0 +1,3 @@
+ok(4)
+err("odd: 3")
+err("early")

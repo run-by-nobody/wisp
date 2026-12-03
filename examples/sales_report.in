@@ -1,0 +1,9 @@
+# item, qty, unit price
+notebook, 120, 4.25
+pen,3000,0.80
+stapler, 2, 12.5
+mug, two, 9.00
+
+lamp, 4
+desk, 1, 249.99
+paper, -5, 3.10

@@ -1,0 +1,6 @@
+{
+  "site": "Corner Bakery",
+  "port": "8080",
+  "open_days": ["tue", "wed", "thu"],
+  "email": "hello@cornerbakery.example"
+}

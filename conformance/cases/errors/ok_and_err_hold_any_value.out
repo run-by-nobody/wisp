@@ -1,0 +1,2 @@
+ok([1, {"a": nothing}])
+err(ok(1))

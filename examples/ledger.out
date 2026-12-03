@@ -1,0 +1,7 @@
+tx 3 refused: bob has 0, cannot withdraw 30
+tx 5 refused: no key: "eve"
+tx 6 refused: account exists: ada
+tx 7 refused: unknown transaction: ["refund", "ada", 5]
+ada      90
+bob      30
+4 of 9 transactions refused

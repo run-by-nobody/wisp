@@ -1,0 +1,11 @@
+print(type(1))
+print(type(1.5))
+print(type(true))
+print(type("a"))
+print(type([1]))
+print(type({a: 1}))
+print(type(fn(x) { x }))
+let r = ok(1)
+print(type(r))
+let _ = r
+print(type(nothing))

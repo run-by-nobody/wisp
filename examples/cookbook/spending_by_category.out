@@ -1,0 +1,10 @@
+line 7 skipped: not a number: n/a
+line 9 skipped: expected 3 cells, got 2
+
+category   spent  share
+food       63.35  47.8%
+home       49.99  37.7%
+fun        15.00  11.3%
+transport   4.20   3.2%
+
+7 rows, total 132.54

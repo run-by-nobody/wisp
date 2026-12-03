@@ -1,0 +1,3 @@
+let x = 1
+let f = fn() { x = 2 }
+f()

@@ -1,0 +1,5 @@
+print(1 < 2)
+print(2 <= 2)
+print(3 > 4)
+print(1 < 1.5)
+print(2.0 >= 2)

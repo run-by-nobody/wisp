@@ -1,0 +1,1 @@
+panic: conformance/cases/messages/missing_import_is_named_from_the_main_file.wisp:4:1: cannot import lib/no_such_shapes: no readable file conformance/cases/messages/lib/no_such_shapes.wisp

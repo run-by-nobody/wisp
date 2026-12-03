@@ -1,0 +1,3 @@
+port: should be int, is str
+phone: missing
+3 of 5 settings are fine

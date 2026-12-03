@@ -1,0 +1,10 @@
+before: false
+starting empty: no such file: inventory.json
+refused: only 150 nuts left, cannot take 400
+after: true ok(["changes.log", "inventory.json"])
+same as saved: true
+bolts    170
+nuts     150
+washers   75
+log: ["bolts 200", "nuts 150", "bolts -30", "washers 75"]
+err("json: line 2, column 9: unexpected character '1'")

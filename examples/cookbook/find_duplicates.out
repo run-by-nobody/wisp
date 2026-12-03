@@ -1,0 +1,9 @@
+ana@example.com is on lines 1, 4, 8
+ben@example.com is on lines 2, 5
+4 different addresses on 7 lines, 2 written more than once
+
+clean list:
+ana@example.com
+ben@example.com
+carla@example.com
+dev@example.com

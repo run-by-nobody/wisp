@@ -1,0 +1,5 @@
+print(str(42) + "!")
+print(str(3.0) + "!")
+print(str([1, "a"]) + "!")
+print(str("hi") + "!")
+print(str(nothing) + "!")

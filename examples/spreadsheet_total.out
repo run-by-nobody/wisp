@@ -1,0 +1,7 @@
+Smith, J                      12.50
+O'Brien "Ace" Ltd             40.00
+Zoë Müller                     7.25
+line 5 skipped: not a number: 1,250.00
+line 6 skipped: csv: column 1: unclosed quote
+Nguyen                         5.00
+total                         64.75

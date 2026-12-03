@@ -1,0 +1,12 @@
+[
+  {
+    "name": "Ada",
+    "city": "London",
+    "phone": "020 7946 0000"
+  },
+  {
+    "name": "Grace",
+    "city": "New York",
+    "phone": ""
+  }
+]

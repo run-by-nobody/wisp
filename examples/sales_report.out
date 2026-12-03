@@ -1,0 +1,11 @@
+skipped line 5: not an integer: two
+skipped line 7: expected 3 fields, got 2
+skipped line 9: quantity must be positive: -5
+
+item       qty    unit     total
+notebook   120    4.25    510.00
+pen       3000    0.80  2,400.00
+stapler      2   12.50     25.00
+desk         1  249.99    249.99
+
+4 lines, 3,123 units, total 3,184.99

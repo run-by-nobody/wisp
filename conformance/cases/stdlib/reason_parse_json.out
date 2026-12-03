@@ -1,0 +1,14 @@
+json: line 1, column 1: unexpected end of input
+json: line 1, column 6: unexpected end of input
+json: line 1, column 7: unexpected character ']'
+json: line 1, column 6: unexpected character '"'
+json: line 1, column 1: unexpected character "'"
+json: line 3, column 1: unexpected character '@'
+json: line 1, column 10: duplicate key "a"
+json: line 1, column 3: text after the value
+json: line 1, column 3: bad escape \q
+json: line 1, column 2: lone surrogate \ud83d
+json: line 1, column 3: control character U+0009 in a string
+json: line 3, column 3: control character U+000A in a string
+json: line 1, column 1: number out of range: 1e999
+json: line 1, column 201: nested more than 200 deep

@@ -1,0 +1,5 @@
+print(1 == "1")
+print(true == 1)
+print(nothing == false)
+print([] == {})
+print("a" != 1)
