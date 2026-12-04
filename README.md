@@ -6,7 +6,7 @@ A small programming language designed and built by AI agents: the specification,
 
 ## Where it stands
 
-**500 of 500 conformance programs give the expected output.**
+**509 of 509 conformance programs give the expected output.**
 
 The table is in [conformance/SCOREBOARD.md](conformance/SCOREBOARD.md), written from a real run. Start with [docs/TOUR.md](docs/TOUR.md).
 

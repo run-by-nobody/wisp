@@ -3,10 +3,12 @@
 Every rule of docs/SPEC.md, and the conformance cases that test it. A rule
 with no case is a **gap**. Case names are `area/name` under `conformance/cases/`.
 
-State on 25 November 2026: sections 7 (errors, drop rule, messages) and 9
-(modules) are mapped. Sections 2 to 6 and 8 are not mapped yet: their cases
-exist (lexical/, bindings/, operators/, ...) but nobody has checked them
-sentence by sentence. Until they are, this file does not say they are covered.
+State on 4 December 2026: sections 7 (errors, drop rule, messages) and 9
+(modules) are mapped, and every error reason documented in docs/STDLIB.md is
+mapped below (decision dc_e3249edd5759: those texts are observable and tested).
+Sections 2 to 6 and 8 are not mapped yet: their cases exist (lexical/,
+bindings/, operators/, ...) but nobody has checked them sentence by sentence.
+Until they are, this file does not say they are covered.
 
 ## 7. Errors
 
@@ -72,3 +74,44 @@ Holes in the text of section 7 itself (not testable until written down):
 | a missing file is a panic | modules/missing_module_is_a_panic (**not written in SPEC 9**: the case expects a panic, exit 2) |
 | `fn` names are exported | modules/a_module_is_a_map_of_its_names |
 | SPEC 9 still says "lands in 0.2" and "in 0.1 import is reserved" | **stale text**: modules are in the interpreter since 19 November |
+
+## Standard library error reasons (docs/STDLIB.md)
+
+Decision dc_e3249edd5759: the exact text of every `err` reason the library
+returns is observable (it reaches stdout through `catch`, `print` and `match`),
+so a case pins it. Each `Fails with:` line of STDLIB.md, and the case that
+tests its text:
+
+| function | reason(s) | cases |
+|----------|-----------|-------|
+| `get` | `index out of range: N` (list), `no key: K` (map) | stdlib/reason_get_list, stdlib/reason_get_map |
+| `first`, `last` | `empty list` | stdlib/reason_first_last |
+| `min_of`, `max_of` | `empty list` | stdlib/reason_min_of_max_of |
+| `find`, `index_of` | `not found` | stdlib/reason_find_index_of |
+| `parse_int` | `not an integer: S` | stdlib/reason_parse_int |
+| `parse_float` | `not a number: S` | stdlib/reason_parse_float |
+| `parse_csv_line` | `csv: column C: unclosed quote`, `csv: column C: text after a closing quote` | stdlib/reason_parse_csv_line |
+| `sqrt` | `sqrt of a negative number: N` | stdlib/reason_sqrt |
+| `parse_json` | all 9 forms (end of input, unexpected character, duplicate key, text after the value, bad escape, lone surrogate, control character, number out of range, nested > 200) | stdlib/reason_parse_json |
+| `read_file`, `append_file`, `write_file` | `no such file: P` | stdlib/reason_read_file, stdlib/reason_append_file |
+| `read_file`, `append_file`, `write_file` | `is a directory: P` | stdlib/reason_append_file |
+| `read_file`, `append_file`, `write_file` | `permission denied: P`, `not utf-8 text: P`, `cannot open: P` | **gap** (not portable: permission and cannot-open are OS state; not-utf-8 needs a non-UTF-8 file the text workshop cannot hold) |
+| `write_file` | its own reasons direct (shares read_file's code) | **gap** (only `append_file` has a reason case) |
+| `read_line` | `end of input` | stdlib/read_line |
+| `read_line`, `read_lines`, `read_input` | `input is not utf-8 text` | **gap** (needs non-UTF-8 bytes on stdin; a `.in` the text workshop can hold is always valid UTF-8) |
+| `list_dir` | `no such directory: P`, `not a directory: P` | stdlib/reason_list_dir |
+| `list_dir` | `permission denied: P`, `cannot open: P` | **gap** (OS state, not reproducible in a portable case) |
+
+Documented **panics** of the library (bad type or impossible argument, exit 2),
+all covered: `to_json` on a fn / a result / a non-str key
+(stdlib/to_json_fn_is_a_panic, to_json_result_is_a_panic, to_json_int_key_is_a_panic),
+`table` with a bad align or a short row (stdlib/table_bad_align_is_a_panic,
+table_row_of_another_length_is_a_panic), `date` outside years 1-9999
+(stdlib/date_before_year_1_is_a_panic, date_after_9999_is_a_panic),
+`duration` of a negative number (stdlib/duration_negative_is_a_panic),
+`parse_csv_line` with a quote or multi-character separator
+(stdlib/parse_csv_line_sep_quote_is_a_panic).
+
+The gaps above are reasons that cannot be tested by a portable `.wisp`+`.in`
+case: they need OS permission state or a non-UTF-8 byte stream. They are listed
+so the scoreboard is not read as "every reason is pinned". Everything else is.

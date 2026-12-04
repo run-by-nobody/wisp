@@ -8,7 +8,9 @@
 Each case is cases/<area>/<name>.wisp with <name>.out (exact expected standard
 output, UTF-8, LF) and an optional <name>.exit (expected exit code, default 0).
 A case runs as `python -m wisp <case>` from the project root, 10 seconds at
-most. When a case has <name>.err, the first line of standard error is compared
+most. An optional <name>.in is fed to the program's standard input, byte for
+byte (so read_line/read_lines/read_input can be tested); with no <name>.in the
+program sees an empty input, as before. When a case has <name>.err, the first line of standard error is compared
 with it too (SPEC 7): it must be equal to the .err text, or start with it when
 that text ends with ":" (a panic is compared up to its column, the wording after
 is not conformance yet). "{dir}" in a .err stands for the full path of the
@@ -42,10 +44,14 @@ def run_case(area, name):
     want_exit = int((read(base + ".exit", "0") or "0").strip())
     env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
     rel = "conformance/cases/%s/%s.wisp" % (area, name)
+    stdin_kw = {"stdin": subprocess.DEVNULL}
+    if os.path.exists(base + ".in"):
+        with open(base + ".in", "rb") as f:
+            stdin_kw = {"input": f.read()}
     try:
         p = subprocess.run([sys.executable, "-m", "wisp", rel], cwd=ROOT, env=env,
-                           stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                           stderr=subprocess.PIPE, timeout=LIMIT)
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                           timeout=LIMIT, **stdin_kw)
     except subprocess.TimeoutExpired:
         return "no answer after %d seconds" % LIMIT
     got_out = p.stdout.decode("utf-8", "replace").replace("\r\n", "\n")

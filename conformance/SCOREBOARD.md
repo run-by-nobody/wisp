@@ -3,7 +3,7 @@
 Written by `python conformance/run.py --scoreboard` from a real run. Never edited by hand.
 Expected outputs come from docs/SPEC.md, not from the interpreter.
 
-**500 of 500 conformance programs give the expected output.**
+**509 of 509 conformance programs give the expected output.**
 
 | area | passing | cases |
 |------|--------:|------:|
@@ -17,7 +17,7 @@ Expected outputs come from docs/SPEC.md, not from the interpreter.
 | modules | 8 | 8 |
 | operators | 55 | 55 |
 | pipeline | 15 | 15 |
-| stdlib | 91 | 91 |
+| stdlib | 100 | 100 |
 | values | 44 | 44 |
 
 ## Failing cases
