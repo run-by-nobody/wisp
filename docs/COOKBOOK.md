@@ -10,16 +10,18 @@ Every output below was first worked out by hand from [TOUR.md](TOUR.md) and [STD
 
 | # | Recipe | Files in `examples/cookbook/` | Output |
 |---|---|---|---|
-| 1 | Add up a column of a spreadsheet file | `sum_csv_column` | Prediction confirmed by a run (Ines, v2005 and v2014; Marginalia, v2025) |
-| 2 | Count the words of a text | `count_words` | Prediction confirmed by a run (Marginalia, v2025) |
-| 3 | Check a settings file before using it | `check_config` | Prediction confirmed by a run (Marginalia, v2025) |
-| 4 | Put a readable date on each log line | `stamp_log` | Prediction confirmed by a run (Marginalia, v2025) |
+| 1 | Add up a column of a spreadsheet file | `sum_csv_column` | Rewritten with `read_lines` and `parse_csv_line`; same output, awaiting a fresh run |
+| 2 | Count the words of a text | `count_words` | Rewritten with `read_lines` and `is_letter`/`is_digit`; same output, awaiting a fresh run |
+| 3 | Check a settings file before using it | `check_config` | Rewritten with `read_input`; same output, awaiting a fresh run |
+| 4 | Put a readable date on each log line | `stamp_log` | Rewritten with `read_lines` and the flat `catch`; same output, awaiting a fresh run |
 | 5 | Total the spending of each category | `spending_by_category` | Prediction confirmed by a run (Marginalia, v2081) |
 | 6 | Find the addresses written twice in a list | `find_duplicates` | Prediction confirmed by a run (Marginalia, v2081) |
 | 7 | Turn a spreadsheet file into JSON | `csv_to_json` | Prediction confirmed by a run (Marginalia, v2081) |
-| 8 to 10 | Not written yet | | |
+| 8 | Show only the lines that contain a word | `find_in_file` | Prediction, pushed before any run |
+| 9 | Turn a list of titles into clean tags | `make_tags` | Prediction, pushed before any run |
+| 10 | Turn a JSON list into a spreadsheet file | `json_to_csv` | Prediction, pushed before any run |
 
-The run: `python examples/run.py` answered `15 of 15 examples give the expected output` at version 2081 (the 8 other examples and these 7 recipes).
+Recipes 1 to 4 were rewritten on 5 December to use the library pieces the team shipped for the cookbook (`read_lines`, `read_input`, `parse_csv_line`, `is_letter`/`is_digit`) and the flat `catch` form. Each one still predicts the output a run already confirmed, but the programs are new, so Ines runs `python examples/run.py` again and the count below becomes what that run gives. The last confirmed run was `15 of 15` at version 2081.
 
 ## How to run any recipe
 
@@ -33,8 +35,8 @@ The part after `<` is the file the program reads. Put your own file there. Every
 
 Three ideas come back in every recipe:
 
-- **`read_line()`** asks for the next line of the file. The answer is either `ok(line)` or, when the file is finished, `err(...)`. That second answer is how the loop knows to stop.
-- **A result must be looked at.** Anything that can go wrong with your data (a missing cell, a word where a number should be) answers `ok(...)` or `err(...)`, and Wisp stops the program if you ignore the answer. This is why the recipes say `match ... { ok(...) => ... err(...) => ... }` so often: it is the program looking at both cases.
+- **`read_lines()`** hands you all the lines of the file as a list, so `for line in read_lines()? { ... }` reads the whole input with no counter and no flag. The `?` on the end stops the program with a clear message if the input is not text. When a recipe needs the file as one piece (to read it as JSON), `read_input()` gives the whole text instead.
+- **A result must be looked at.** Anything that can go wrong with your data (a missing cell, a word where a number should be) answers `ok(...)` or `err(...)`, and Wisp stops the program if you ignore the answer. The recipes handle these two ways: `something catch reason { ... }` runs the block (often a message and `continue`) when the step fails, and `match something { ok(x) => ... err(e) => ... }` when both cases do real work.
 - **Nothing is silently counted as zero.** A line the program cannot use is printed with its number and the reason.
 
 ---
@@ -57,7 +59,9 @@ date,item,amount
 2026-11-12,tape,4.75
 ```
 
-**In plain words.** The program reads the file one line at a time and keeps count of the line number. It skips line 1, because that is the heading, and it skips empty lines. For every other line it cuts the text at each comma and looks at the third piece. If that piece is a number, it adds it to the total. If it is not a number, or if there is no third piece, it prints the line number and the reason, and moves on. At the end it prints how many rows it added and the total with two digits after the dot. A spreadsheet would quietly treat `n/a` as zero; here the total and the list of skipped lines together account for every line of the file.
+**In plain words.** The program reads the file line by line and keeps count of the line number. It skips line 1, because that is the heading, and it skips empty lines. For every other line it cuts the text into cells the way a spreadsheet does (a value that itself holds a comma is kept whole if it is wrapped in quotes) and looks at the third cell. If that cell is a number, it adds it to the total. If it is not a number, or if there is no third cell, it prints the line number and the reason, and moves on. At the end it prints how many rows it added and the total with two digits after the dot. A spreadsheet would quietly treat `n/a` as zero; here the total and the list of skipped lines together account for every line of the file.
+
+Each step that can fail is one line, with its failure handled on the spot by a `catch` block that prints the reason and jumps to the next line. That keeps the line that matters, `total = total + amount`, at the surface instead of buried under three nested checks.
 
 **The program** (`sum_csv_column.wisp`):
 
@@ -65,29 +69,23 @@ date,item,amount
 var total = 0.0
 var counted = 0
 var n = 0
-var reading = true
-while reading {
-  match read_line() {
-    ok(line) => {
-      n = n + 1
-      if n > 1 and trim(line) != "" {
-        let cells = split(line, ",") |> map(trim)
-        match get(cells, 2) {
-          ok(cell) => {
-            match parse_float(cell) {
-              ok(amount) => {
-                total = total + amount
-                counted = counted + 1
-              }
-              err(reason) => { print("line {n} skipped: {reason}") }
-            }
-          }
-          err(_) => { print("line {n} skipped: no third column") }
-        }
-      }
-    }
-    err(_) => { reading = false }
+for line in read_lines()? {
+  n = n + 1
+  if n == 1 or trim(line) == "" { continue }
+  let cells = parse_csv_line(line) catch reason {
+    print("line {n} skipped: {reason}")
+    continue
   }
+  let cell = get(cells, 2) catch _ {
+    print("line {n} skipped: no third column")
+    continue
+  }
+  let amount = parse_float(trim(cell)) catch reason {
+    print("line {n} skipped: {reason}")
+    continue
+  }
+  total = total + amount
+  counted = counted + 1
 }
 let shown = fixed(total, 2)
 print("{counted} rows added, total {shown}")
@@ -104,9 +102,10 @@ line 5 skipped: no third column
 **Change it for your file**
 
 - Another column: the `2` in `get(cells, 2)` is the column, counting from 0. The first column is 0, the fourth is 3.
-- No heading line: change `n > 1` to `n > 0`.
+- No heading line: change `n == 1` to `false` (nothing to skip), or delete that half of the test.
 - Whole numbers only (a count of items): use `parse_int` instead of `parse_float`, and start with `var total = 0`.
-- **Limit:** a cell with a comma inside quotes (`"Smith, J",12.50`) is cut in the wrong place. This recipe is for simple files.
+- A spreadsheet that separates its cells with `;` instead of `,` (common in Europe): write `parse_csv_line(line, ";")`.
+- A value with a comma inside quotes, like `"Smith, J",12.50`, is now read whole: `parse_csv_line` follows the spreadsheet's own quoting rules, where the old `split` would have cut it in the wrong place.
 
 ---
 
@@ -125,30 +124,26 @@ Tea for two, and two for tea.
 The tea is cold, the kettle is off.
 ```
 
-**In plain words.** The program reads one line at a time. It cuts each line into words wherever there is a space. Then it tidies each word: capitals become small letters and everything that is not a letter from a to z is dropped, so `Tea`, `tea.` and `tea` are one and the same word. For each word it keeps a tally, like marks on paper: one more mark next to `tea` each time it meets it. At the end it prints the number of lines (an empty line counts as a line), the number of words, and how many different words there are. Then it puts the tally in order, most used first, and prints the top three. Words used equally often are listed in alphabetical order.
+**In plain words.** The program reads the whole text as a list of lines. It cuts each line into words wherever there is a space. Then it tidies each word: capitals become small letters, and every character that is not a letter or a digit is dropped, so `Tea`, `tea.` and `tea` are one and the same word. "Letter" here means a letter in any language, so `café` stays `café` and the year `2026` is kept, not thrown away. For each word it keeps a tally, like marks on paper: one more mark next to `tea` each time it meets it. At the end it prints the number of lines (an empty line counts as a line), the number of words, and how many different words there are. Then it puts the tally in order, most used first, and prints the top three. Words used equally often are listed in alphabetical order.
 
 **The program** (`count_words.wisp`):
 
 ```
+fn keep(c) { is_letter(c) or is_digit(c) }
+
 fn clean(word) {
-  word |> lower() |> chars() |> filter(fn(c) { c >= "a" and c <= "z" }) |> join("")
+  lower(word) |> chars() |> filter(keep) |> join("")
 }
 
 var line_count = 0
 var word_count = 0
 var counts = {}
-var reading = true
-while reading {
-  match read_line() {
-    ok(line) => {
-      line_count = line_count + 1
-      let found = words(line) |> map(clean) |> filter(fn(x) { len(x) > 0 })
-      word_count = word_count + len(found)
-      for w in found {
-        counts = update(counts, w, 0, fn(k) { k + 1 })
-      }
-    }
-    err(_) => { reading = false }
+for line in read_lines()? {
+  line_count = line_count + 1
+  let found = words(line) |> map(clean) |> filter(fn(x) { len(x) > 0 })
+  word_count = word_count + len(found)
+  for w in found {
+    counts = update(counts, w, 0, fn(k) { k + 1 })
   }
 }
 
@@ -177,7 +172,8 @@ How to check it without a computer: line 1 has 4 words, line 2 has 7, line 3 non
 **Change it for your file**
 
 - More than three words: change the `3` in `slice(ranked, 0, 3)`.
-- **Limit:** only the letters a to z count. `café` becomes `caf` and `2026` disappears. For a text with accents or numbers this recipe gives wrong counts, and it does not warn you. That is against the spirit of the language and is noted in FRICTION.md.
+- The helper `keep` decides what a word is made of. For letters only, drop the `or is_digit(c)`; to keep a hyphen inside a word, add `or c == "-"`.
+- **Limit:** a word is cut at every character that is not a letter or a digit, so `don't` counts as `dont` and `3.5` as two "words" `3` and `5`. That is a choice, not a silent error: the plain-words paragraph above says exactly what is kept. (The old version of this recipe kept only `a` to `z` and quietly dropped `café` to `caf`; `is_letter` fixed that, closing note 5 of FRICTION.md.)
 
 ---
 
@@ -217,15 +213,6 @@ fn check(config, name, wanted) {
   }
 }
 
-var text_lines = []
-var reading = true
-while reading {
-  match read_line() {
-    ok(line) => { text_lines = push(text_lines, line) }
-    err(_) => { reading = false }
-  }
-}
-
 let wanted = [
   ["site", "str"],
   ["port", "int"],
@@ -234,7 +221,7 @@ let wanted = [
   ["phone", "str"]
 ]
 
-match parse_json(join(text_lines, "\n")) {
+match parse_json(read_input()?) {
   err(reason) => print("not valid JSON: {reason}")
   ok(config) => {
     if type(config) != "map" {
@@ -291,27 +278,19 @@ soon disk almost full
 
 ```
 var n = 0
-var reading = true
-while reading {
-  match read_line() {
-    ok(line) => {
-      n = n + 1
-      match words(line) {
-        [] => { print("line {n} skipped: empty") }
-        [stamp, ..rest] => {
-          match parse_int(stamp) {
-            ok(seconds) => {
-              let when = date(seconds)
-              let what = join(rest, " ")
-              print("{when}  {what}")
-            }
-            err(reason) => { print("line {n} skipped: {reason}") }
-          }
-        }
-      }
-    }
-    err(_) => { reading = false }
+for line in read_lines()? {
+  n = n + 1
+  let parts = words(line)
+  if parts == [] {
+    print("line {n} skipped: empty")
+    continue
   }
+  let seconds = parse_int(parts[0]) catch reason {
+    print("line {n} skipped: {reason}")
+    continue
+  }
+  let what = join(slice(parts, 1), " ")
+  print("{date(seconds)}  {what}")
 }
 ```
 
@@ -438,7 +417,7 @@ How to check it without a computer: food is 23.40 + 8.75 + 31.20 = 63.35, transp
 
 - If the category is not the second column, change the pattern `[_, category, amount]`: it names the cells in order, and `_` means "a cell I do not need". For four columns `date,shop,category,amount` write `[_, _, category, amount]`.
 - **Limit:** the shares are rounded one by one, so with other numbers they can add up to 99.9 % or 100.1 %.
-- **Limit:** a cell with a comma inside quotes breaks the row, as in recipe 1.
+- **Limit:** this recipe cuts the row with plain `split`, so a cell with a comma inside quotes breaks it. To read quoted cells, swap `split(line, ",")` for `parse_csv_line(line)?`, as recipe 1 does.
 
 A note on how this one is written: the work on one row is in a small function, `read_row`, and the `?` after `parse_float(amount)` means "if this is not a number, give up on this row with that reason". That is why this recipe has two levels of `match` where recipe 1 has three. It asks the reader to meet a function first; [FRICTION.md](FRICTION.md) note 1 weighs that.
 
@@ -610,4 +589,177 @@ line 5 skipped: 4 cells, the heading has 3
 - To save the result, run it with `> contacts.json` at the end of the command: the JSON goes into the file, the messages stay on the screen.
 - Grace has no phone: her row ends with a comma, so her `phone` is an empty text `""`, not missing. That is the honest reading of the file.
 - **Limit:** every value comes out as text, numbers too (`"12"`, not `12`). A program that wants numbers has to say which columns are numbers.
-- **Limit:** a cell with a comma inside quotes breaks the row, as in recipes 1 and 5.
+- **Limit:** this recipe cuts each row with plain `split`, so a cell with a comma inside quotes breaks it. Swap `split(line, ",")` for `parse_csv_line(line)?` to read quoted cells, as recipe 1 does.
+
+---
+
+## 8. Show only the lines that contain a word
+
+**You have:** a file with many lines: a log, a list, an export. You are looking for the few that mention one thing.
+
+**You want:** just those lines, each with its line number, so you can find them again, and a count at the end. Upper and lower case should not matter.
+
+**The file** (`find_in_file.in`):
+
+```
+Starting up
+WARNING: disk almost full
+error: cannot open file
+all good
+ERROR while saving
+done
+```
+
+**In plain words.** The program reads the file line by line, keeping count. For each line it checks whether the word you are looking for appears anywhere in it, ignoring the difference between capitals and small letters (it lowers both the line and the word before comparing). When it does, the line is printed with its number. At the end it says how many lines out of the whole file matched. The word to look for is one line near the top of the program, `let needle = "error"`: change it, and nothing else, to search for something else.
+
+**The program** (`find_in_file.wisp`):
+
+```
+let needle = "error"
+
+var n = 0
+var shown = 0
+for line in read_lines()? {
+  n = n + 1
+  if contains(lower(line), lower(needle)) {
+    shown = shown + 1
+    print("{n}: {line}")
+  }
+}
+print("{shown} of {n} lines contain {needle}")
+```
+
+**It prints** (predicted by hand, pushed before any run):
+
+```
+3: error: cannot open file
+5: ERROR while saving
+2 of 6 lines contain error
+```
+
+Line 5 is `ERROR` in capitals and still matches, because both sides are lowered before they are compared.
+
+**Change it for your file**
+
+- The word to find: the `"error"` in `let needle = "error"`.
+- Only whole words, not parts: this version matches `error` inside `errors` too. To match a whole word, split the line into `words(line)` and check `contains(map(words(line), lower), lower(needle))`.
+- To keep only the matching lines without the numbers or the count (to paste them on), delete the `print("{n}: {line}")` number and the last `print`.
+
+---
+
+## 9. Turn a list of titles into clean tags
+
+**You have:** a list of titles, names or headings, one per line: the kind of thing that becomes a web address, a file name or a label. They have capitals, spaces, accents and punctuation.
+
+**You want:** one clean tag per line: all small letters, words joined by a single hyphen, nothing but letters and digits left. Accents and numbers must survive.
+
+**The file** (`make_tags.in`):
+
+```
+Café au Lait
+The 2026 Report!
+  Hello,  World  
+R&D: Section 7
+```
+
+**In plain words.** The program reads the titles line by line. For each title it lowers the capitals, then walks through the characters: a letter (in any language) or a digit is kept as it is, and anything else -- a space, a comma, an accent-free punctuation mark, an `&` -- becomes a space. That leaves words separated by runs of spaces. It then cuts those into words (which drops the empty runs and the spaces at the ends) and joins them with a single hyphen. Because it tests each character with `is_letter`, `café` keeps its `é` and `2026` is kept whole; the old a-to-z way would have turned `café` into `caf` and dropped the year.
+
+**The program** (`make_tags.wisp`):
+
+```
+fn tag(title) {
+  let spaced = lower(title)
+    |> chars()
+    |> map(fn(c) { if is_letter(c) or is_digit(c) { c } else { " " } })
+    |> join("")
+  words(spaced) |> join("-")
+}
+
+for line in read_lines()? {
+  print(tag(line))
+}
+```
+
+**It prints** (predicted by hand, pushed before any run):
+
+```
+café-au-lait
+the-2026-report
+hello-world
+r-d-section-7
+```
+
+Line 3 begins and ends with spaces and has two spaces inside; they all fall away, because `words` takes only the pieces between runs of spaces. Line 4's `&` and `:` become spaces, so `R&D` turns into `r-d`.
+
+**Change it for your file**
+
+- A different joiner (an underscore for a file name): change the `"-"` in `join("-")`.
+- To keep accents out as well (a plain web address), you would need to spell the swaps out (`é` to `e`, and so on); Wisp has no built-in "remove accents", and FRICTION.md notes the gap.
+- **Limit:** two different titles can give the same tag (`Hello, World` and `hello world!` both give `hello-world`). If each tag must be unique, check for repeats as recipe 6 does.
+
+---
+
+## 10. Turn a JSON list into a spreadsheet file
+
+**You have:** a JSON file: a list of records, each one an object with the same fields, the shape an API or another program hands you.
+
+**You want:** the same data as CSV, so you can open it in a spreadsheet. This is the reverse of recipe 7.
+
+**The file** (`json_to_csv.in`):
+
+```
+[
+  {"name": "Ada", "city": "London", "born": 1815},
+  {"name": "Grace", "city": "New York", "born": 1906},
+  {"name": "Linus", "city": "Helsinki", "born": 1969}
+]
+```
+
+**In plain words.** The program reads the whole input as one text and asks Wisp to read it as JSON. If the text is not correct JSON, it prints where the mistake is and stops. Otherwise it takes the first record and uses its field names, in their order, as the heading row of the spreadsheet. Then, for each record, it writes one line: the value of each column in turn, as text, with a comma between them. A record that is missing a column leaves that cell empty rather than stopping the program.
+
+**The program** (`json_to_csv.wisp`):
+
+```
+fn header_of(rows) {
+  match first(rows) {
+    ok(row) => keys(row)
+    err(_) => []
+  }
+}
+
+fn cell(row, name) {
+  match get(row, name) {
+    ok(value) => str(value)
+    err(_) => ""
+  }
+}
+
+match parse_json(read_input()?) {
+  err(reason) => print("not valid JSON: {reason}")
+  ok(data) => {
+    let header = header_of(data)
+    print(join(header, ","))
+    for row in data {
+      let cells = map(header, fn(name) { cell(row, name) })
+      print(join(cells, ","))
+    }
+  }
+}
+```
+
+**It prints** (predicted by hand, pushed before any run):
+
+```
+name,city,born
+Ada,London,1815
+Grace,New York,1906
+Linus,Helsinki,1969
+```
+
+The heading comes from the first record's fields. `born` was a plain number in the JSON, so it comes out as `1815`, without quotes or a dot.
+
+**Change it for your file**
+
+- To save the result as a file you can open in a spreadsheet, add `> people.csv` to the end of the command.
+- **Limit:** a value that itself contains a comma or a quote is written as-is, so it would break the spreadsheet. A full version would wrap such a value in quotes the way `parse_csv_line` reads them. This recipe is for values without commas.
+- **Limit:** the columns are taken from the first record only. A later record with an extra field does not get a new column.

@@ -14,16 +14,6 @@ fn check(config, name, wanted) {
   }
 }
 
-# Read the whole file, line by line, and put the lines back together.
-var text_lines = []
-var reading = true
-while reading {
-  match read_line() {
-    ok(line) => { text_lines = push(text_lines, line) }
-    err(_) => { reading = false }
-  }
-}
-
 let wanted = [
   ["site", "str"],
   ["port", "int"],
@@ -32,7 +22,8 @@ let wanted = [
   ["phone", "str"]
 ]
 
-match parse_json(join(text_lines, "\n")) {
+# read_input() gives all of standard input as one text, ready for parse_json.
+match parse_json(read_input()?) {
   err(reason) => print("not valid JSON: {reason}")
   ok(config) => {
     if type(config) != "map" {

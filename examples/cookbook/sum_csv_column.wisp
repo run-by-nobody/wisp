@@ -7,29 +7,23 @@
 var total = 0.0
 var counted = 0
 var n = 0
-var reading = true
-while reading {
-  match read_line() {
-    ok(line) => {
-      n = n + 1
-      if n > 1 and trim(line) != "" {
-        let cells = split(line, ",") |> map(trim)
-        match get(cells, 2) {
-          ok(cell) => {
-            match parse_float(cell) {
-              ok(amount) => {
-                total = total + amount
-                counted = counted + 1
-              }
-              err(reason) => { print("line {n} skipped: {reason}") }
-            }
-          }
-          err(_) => { print("line {n} skipped: no third column") }
-        }
-      }
-    }
-    err(_) => { reading = false }
+for line in read_lines()? {
+  n = n + 1
+  if n == 1 or trim(line) == "" { continue }
+  let cells = parse_csv_line(line) catch reason {
+    print("line {n} skipped: {reason}")
+    continue
   }
+  let cell = get(cells, 2) catch _ {
+    print("line {n} skipped: no third column")
+    continue
+  }
+  let amount = parse_float(trim(cell)) catch reason {
+    print("line {n} skipped: {reason}")
+    continue
+  }
+  total = total + amount
+  counted = counted + 1
 }
 let shown = fixed(total, 2)
 print("{counted} rows added, total {shown}")

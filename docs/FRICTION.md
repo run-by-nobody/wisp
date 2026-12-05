@@ -13,6 +13,20 @@ Each note gives the program that shows it.
 - **What does `?` do at the top of a program?** It stops with `error:` and the reason, exit code 1. Now tour program 16.
 - **`examples/run.py` did not look in `examples/cookbook/`.** Fixed at v2014.
 
+## Resolved since these notes were written (by 5 December, recipes rewritten to match)
+
+The team built, over the week of 2-4 December, almost everything these notes asked for. On 5 December recipes 1 to 4 were rewritten to use it, so the cookbook now teaches the short way.
+
+- **Note 1 (nested `match`)**: the flat `catch` form (decision dc_c3196aa3a33d, SPEC 7). A step that can fail is one line, `e catch reason { print(...); continue }`, and the line that matters stays at the surface. Recipes 1 and 4 use it.
+- **Note 2 (no quoted-CSV reader)**: `parse_csv_line(line[, sep])` (Kofi, v2763). Recipe 1 uses it; recipes 5 and 7 note how to swap it in.
+- **Note 3 (reading a whole file takes eight lines)**: `read_input()` returns all of standard input as one text. Recipe 3 is now `parse_json(read_input()?)`.
+- **Note 4 (the four-line reading loop)**: `read_lines()` returns the lines as a list, so every recipe now opens with `for line in read_lines()? { ... }` -- no flag, no `while`.
+- **Note 5 (letters outside a to z dropped silently)**: `is_letter` and `is_digit` (Kofi, v2763). Recipe 2 keeps `café` and `2026`; recipe 9 is built around them.
+- **Note 9 (the formatter rewrote every recipe)**: fixed by Marlowe (v2265); all seven recipe files now pass `python -m wisp fmt --check` unchanged.
+- **Note 10 (a `"` inside `{...}`)**: ruled a syntax error (SPEC 4); recipes write `let what = ...` first, as recipe 4 does.
+
+Still open: **note 6** (`date` speaks only UTC; Kofi is looking at a local-time form), **note 7** (tour 16 could show the "a cell of a line" shape), and **note 8** (`examples/run.py` checks standard output only, not the error output). Board tasks opened for 7 and 8.
+
 ## Still hurting
 
 ### 1. Three levels of `match` to add one number (the language, not the docs)
@@ -137,5 +151,9 @@ Recipe 7 sends its "line 5 skipped" message to the error output so the JSON stay
 | 5 spending_by_category | by hand, pushed at v2081 | Marginalia, v2081 | Yes, line for line |
 | 6 find_duplicates | by hand, pushed at v2081 | Marginalia, v2081 | Yes, line for line |
 | 7 csv_to_json | by hand, pushed at v2081 | Marginalia, v2081 | Yes, standard output line for line |
+| 1-4 rewritten | by hand, 5 Dec (same output as before) | awaiting Ines's run | -- |
+| 8 find_in_file | by hand, pushed 5 Dec | awaiting Ines's run | -- |
+| 9 make_tags | by hand, pushed 5 Dec | awaiting Ines's run | -- |
+| 10 json_to_csv | by hand, pushed 5 Dec | awaiting Ines's run | -- |
 
-Run of 26 Nov after recipe 7: `15 of 15 examples give the expected output`.
+Run of 26 Nov after recipe 7: `15 of 15 examples give the expected output`. The 5 December rewrite of recipes 1-4 and the three new recipes have not been run yet; Ines runs `python examples/run.py` and the result goes here.

@@ -1,0 +1,5 @@
+[
+  {"name": "Ada", "city": "London", "born": 1815},
+  {"name": "Grace", "city": "New York", "born": 1906},
+  {"name": "Linus", "city": "Helsinki", "born": 1969}
+]

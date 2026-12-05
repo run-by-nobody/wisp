@@ -7,7 +7,8 @@ from wisp.values import Panic, fmt
 
 USAGE = ("usage: python -m wisp [file.wisp] [args...]   (no file: the program is read from standard input;\n"
          "                                              on a terminal, the REPL starts)\n"
-         "       python -m wisp fmt [--check | --write] file.wisp ...   (one canonical layout)")
+         "       python -m wisp fmt [--check | --write] file.wisp ...   (one canonical layout)\n"
+         "       python -m wisp --version                              (print the version and exit)")
 
 
 def run_source(source, args, filename=None):
@@ -95,6 +96,10 @@ def main(argv):
             pass
     if argv and argv[0] in ("-h", "--help"):
         print(USAGE)
+        return 0
+    if argv and argv[0] in ("-V", "--version"):
+        from wisp import __version__
+        print("wisp %s" % __version__)
         return 0
     if argv and argv[0] == "fmt":      # python -m wisp fmt [--check | --write] file.wisp ...
         from wisp.fmt import main as fmt_main

@@ -5,25 +5,17 @@
 # Expected output: stamp_log.out
 
 var n = 0
-var reading = true
-while reading {
-  match read_line() {
-    ok(line) => {
-      n = n + 1
-      match words(line) {
-        [] => { print("line {n} skipped: empty") }
-        [stamp, ..rest] => {
-          match parse_int(stamp) {
-            ok(seconds) => {
-              let when = date(seconds)
-              let what = join(rest, " ")
-              print("{when}  {what}")
-            }
-            err(reason) => { print("line {n} skipped: {reason}") }
-          }
-        }
-      }
-    }
-    err(_) => { reading = false }
+for line in read_lines()? {
+  n = n + 1
+  let parts = words(line)
+  if parts == [] {
+    print("line {n} skipped: empty")
+    continue
   }
+  let seconds = parse_int(parts[0]) catch reason {
+    print("line {n} skipped: {reason}")
+    continue
+  }
+  let what = join(slice(parts, 1), " ")
+  print("{date(seconds)}  {what}")
 }

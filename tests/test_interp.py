@@ -337,6 +337,13 @@ class CommandLine(unittest.TestCase):
         p = subprocess.run([sys.executable, "-m", "wisp", "no_such_file.wisp"], capture_output=True, cwd=ROOT)
         self.assertEqual(p.returncode, 2)
 
+    def test_version(self):
+        from wisp import __version__
+        for flag in ("--version", "-V"):
+            p = subprocess.run([sys.executable, "-m", "wisp", flag], capture_output=True, cwd=ROOT)
+            self.assertEqual((p.returncode, p.stdout.decode("utf-8"), p.stderr.decode("utf-8")),
+                             (0, "wisp %s\n" % __version__, ""), flag)
+
     def test_stdlib_loads_and_prints(self):
         from wisp import stdlib
         if "print" not in stdlib.load():

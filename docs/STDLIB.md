@@ -1032,6 +1032,8 @@ prints
 
 ## io
 
+A relative path (`"stock.csv"`, `"data/in.txt"`) starts from the folder you run `wisp` in, the current working directory, not from the folder the program file sits in. So `python -m wisp reports/make.wisp` run from your home folder reads `stock.csv` from your home folder, not from `reports/`. Give an absolute path when you need one exact file wherever the command is run. The conformance case `stdlib/relative_path_is_from_cwd` pins this rule. (`import` is the exception: a module path is relative to the file that imports it — see [SPEC.md](SPEC.md) section 9.)
+
 ### `read_file(path)` → result
 
 The whole file as text (UTF-8; `\r\n` becomes `\n`).

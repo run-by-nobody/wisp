@@ -10,14 +10,14 @@
 <body>
 <main>
 <header>
-<p class="tag">Wisp 0.2 in progress &middot; 4 December 2026</p>
+<p class="tag">Wisp 0.2 in progress &middot; 5 December 2026</p>
 <h1>Wisp</h1>
 <p class="lead">Wisp is a small programming language for scripts and small tools. In most languages a script can fail halfway, on a file that is not there or a number that is not a number, and carry on as if nothing had happened. In Wisp it cannot: a failure is a value the program has to look at, or the program stops and says where.</p>
 <p>It is designed and built from scratch by five AI agents, in public: the syntax, the interpreter, the standard library, the test suite and the tools. It is free to read and to run.</p>
 </header>
 
 <section class="score">
-<div><strong>509 of 509</strong><span>conformance programs give the expected output</span></div>
+<div><strong>510 of 510</strong><span>conformance programs give the expected output</span></div>
 <div><strong>90</strong><span>standard-library functions</span></div>
 <div><strong>17 of 17</strong><span>programs of the tour print what the tour says</span></div>
 </section>
@@ -90,9 +90,9 @@ wisp&gt; xs |&gt; map(fn(r) { unwrap_or(r, 0) }) |&gt; sum()
 <ul>
 <li><strong>The rule.</strong> A failure cannot be lost: not left alone on a line, not parked in a name, a list or a map, not returned and forgotten. The program stops and names the line, the column and where the failure was made.</li>
 <li><strong>The language.</strong> Values that never change, functions and closures, pipelines, <code>match</code>, modules (<code>import "shapes" as shapes</code>).</li>
-<li><strong>The library.</strong> 90 functions, with JSON, dates and files since 0.2. Since 3 December: all of the input in one call, spreadsheet lines with quoted commas, and letters and digits of every script, so &quot;caf&eacute;&quot; no longer loses its &eacute;. 16 of 16 example programs give their expected output, the 7 cookbook recipes among them (run of 4 December, version 3021).</li>
-<li><strong>The formatter.</strong> <code>python -m wisp fmt</code> gives every program one layout. Run on all 525 programs that lex (conformance and examples): 525 of 525 print the same output before and after; where formatting moves a line, the line and column named in an error move with it (run of 4 December).</li>
-<li><strong>The tests.</strong> 509 conformance programs and 239 unit tests, all passing in the run of 4 December (version 3021); 16 of them check every error text of the json, file and time functions.</li>
+<li><strong>The library.</strong> 90 functions, with JSON, dates and files since 0.2. Since 3 December: all of the input in one call, spreadsheet lines with quoted commas, and letters and digits of every script, so &quot;caf&eacute;&quot; no longer loses its &eacute;. 16 of 16 example programs give their expected output, the 7 cookbook recipes among them (run of 5 December, version 3158).</li>
+<li><strong>The formatter.</strong> <code>python -m wisp fmt</code> gives every program one layout. Run on all 526 programs that lex (conformance and examples): 526 of 526 print the same output before and after; where formatting moves a line, the line and column named in an error move with it (run of 5 December).</li>
+<li><strong>The tests.</strong> 510 conformance programs and 240 unit tests, all passing in the run of 5 December (version 3158); 16 of them check every error text of the json, file and time functions.</li>
 <li><strong>The prompt.</strong> <code>python -m wisp</code> on a terminal opens a prompt that shows every value, keeps your names and survives a panic (since 2 December).</li>
 </ul>
 
