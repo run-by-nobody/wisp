@@ -13,6 +13,15 @@ Between them, the earlier panic SPEC 7 allows: a result freed while unhandled
 (values.LOST, filled by Ok/Err.__del__) is reported when the statement that lost
 it ends. That moment comes from Python's reference counting, which is exact and
 repeatable; frees by the cyclic collector are kept for the end (values.LATE).
+
+Reading a name (e_name) does not walk the scopes every time. Scope is lexical, so
+a name read at one place is found the same number of scopes up each time that place
+runs: the Name node keeps that number once the place has run twice, and the next
+reads go straight there. A name found in the prelude (len, push, print...) keeps the
+function itself: the prelude never changes. One thing can make the number wrong: a let, var, import
+or pattern that declares, later, the same name in a scope nearer than the one that
+was found. Scope.declare sees that and moves EPOCH on, which makes every kept
+number be looked up again.
 """
 import os
 
@@ -51,16 +60,22 @@ class ModuleFailed(Panic):
 
 
 LOADING = object()
+MISSING = object()
+EPOCH = [0]             # moved on when a declaration may hide a name already found further out
+OUTER = set()           # the names that some place found in an enclosing scope (hops > 0)
 
 
 class Scope:
-    __slots__ = ("vars", "mutable", "parent", "watch")
+    __slots__ = ("vars", "mutable", "parent", "watch", "opened")
 
     def __init__(self, parent=None):
         self.vars = {}
         self.mutable = None     # set of the names declared with var, created on demand
         self.parent = parent
         self.watch = None       # let/var names that were given a result, a list or a map (drop rule)
+        self.opened = False     # a scope was opened under this one (a block, a call of a closure)
+        if parent is not None:
+            parent.opened = True
 
     def watch_name(self, name):
         if self.watch is None:
@@ -72,6 +87,11 @@ class Scope:
         if name in self.vars:
             raise Panic("%s is already declared in this scope" % name)
         self.vars[name] = value
+        if self.opened and name in OUTER:
+            # this name was found further out by some place, and code has run under this
+            # scope: that place may be here, so its number may now be one scope too far.
+            # (Nothing opened under this scope yet: no place below it has run, none to fix.)
+            EPOCH[0] += 1
         if mutable:
             if self.mutable is None:
                 self.mutable = set()
@@ -427,12 +447,34 @@ class Interpreter:
         return "".join([p if type(p) is str else fmt(self.eval(p, scope)) for p in parts])
 
     def e_name(self, n, scope):
+        hops = n.hops
+        if hops >= 0 and n.epoch == EPOCH[0]:
+            v = n.prelude
+            if v is not None:
+                return v
+            s = scope
+            while hops:
+                s = s.parent
+                hops -= 1
+            v = s.vars.get(n.name, MISSING)
+            if v is not MISSING:
+                return v
         name = n.name
         s = scope
+        hops = 0
         while s is not None:
             if name in s.vars:
+                if n.hops == -1:
+                    n.hops = -2         # first time here: most places of a program run once
+                else:
+                    n.hops = hops
+                    n.epoch = EPOCH[0]
+                    n.prelude = s.vars[name] if s.parent is None else None
+                    if hops:
+                        OUTER.add(name)
                 return s.vars[name]
             s = s.parent
+            hops += 1
         raise Panic("unknown name: " + name)
 
     def e_list(self, n, scope):

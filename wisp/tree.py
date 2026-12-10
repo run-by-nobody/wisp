@@ -57,7 +57,23 @@ ExprStmt = _node("ExprStmt", "expr")
 # expressions
 Lit = _node("Lit", "value")                 # int, float, bool or None (nothing)
 Str = _node("Str", "parts")                 # list of str or expression nodes
-Name = _node("Name", "name")
+
+
+class Name(Node):
+    """A name being read. hops, epoch and prelude belong to the evaluator (wisp/interp.py,
+    e_name): how many scopes up the name was found the last time, when that was noted,
+    and the value itself when it was found in the prelude (a library function)."""
+    __slots__ = ("name", "hops", "epoch", "prelude")
+    FIELDS = ("name",)
+
+    def __init__(self, line, name):
+        self.line = line
+        self.name = name
+        self.hops = -1
+        self.epoch = 0
+        self.prelude = None
+
+
 ListLit = _node("ListLit", "items")
 MapLit = _node("MapLit", "entries")         # list of (key expression, value expression)
 Lambda = _node("Lambda", "params body")
