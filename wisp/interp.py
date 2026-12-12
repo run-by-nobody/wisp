@@ -66,16 +66,13 @@ OUTER = set()           # the names that some place found in an enclosing scope 
 
 
 class Scope:
-    __slots__ = ("vars", "mutable", "parent", "watch", "opened")
+    __slots__ = ("vars", "mutable", "parent", "watch")
 
     def __init__(self, parent=None):
         self.vars = {}
         self.mutable = None     # set of the names declared with var, created on demand
         self.parent = parent
         self.watch = None       # let/var names that were given a result, a list or a map (drop rule)
-        self.opened = False     # a scope was opened under this one (a block, a call of a closure)
-        if parent is not None:
-            parent.opened = True
 
     def watch_name(self, name):
         if self.watch is None:
@@ -87,10 +84,10 @@ class Scope:
         if name in self.vars:
             raise Panic("%s is already declared in this scope" % name)
         self.vars[name] = value
-        if self.opened and name in OUTER:
-            # this name was found further out by some place, and code has run under this
-            # scope: that place may be here, so its number may now be one scope too far.
-            # (Nothing opened under this scope yet: no place below it has run, none to fix.)
+        if name in OUTER:
+            # this name was found further out by some place, and this scope may now hide it.
+            # The place may have been run under another scope instance (a closure made by an
+            # earlier call), so no scope flag can say it has not run: always move on.
             EPOCH[0] += 1
         if mutable:
             if self.mutable is None:

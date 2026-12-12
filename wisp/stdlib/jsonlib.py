@@ -57,8 +57,6 @@ class _Parser:
         raise _Bad(self.i, "unexpected character " + _show(self.s[self.i]))
 
     def value(self, depth):
-        if depth >= MAX_DEPTH:
-            raise _Bad(self.i, "nested more than %d deep" % MAX_DEPTH)
         self.ws()
         if self.i >= self.n:
             self.unexpected()
@@ -78,6 +76,8 @@ class _Parser:
         self.unexpected()
 
     def obj(self, depth):
+        if depth >= MAX_DEPTH:      # a container at level 201 is refused; 200 levels are allowed
+            raise _Bad(self.i, "nested more than %d deep" % MAX_DEPTH)
         self.i += 1
         out = {}
         self.ws()
@@ -107,6 +107,8 @@ class _Parser:
             self.unexpected()
 
     def arr(self, depth):
+        if depth >= MAX_DEPTH:
+            raise _Bad(self.i, "nested more than %d deep" % MAX_DEPTH)
         self.i += 1
         out = []
         self.ws()
