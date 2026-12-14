@@ -7,6 +7,7 @@ from wisp.stdlib._check import want, want_num
 from wisp.values import Ok, Err, Panic, fmt, type_name
 
 _INT = re.compile(r"-?[0-9]+\Z")
+_WORD = re.compile(r"[^ \t\r\n]+")
 _FLOAT = re.compile(r"-?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?\Z")
 
 
@@ -31,7 +32,8 @@ def lines(s):
 @builtin("words", 1)
 def words(s):
     want("words", s, "str")
-    return tuple(s.split())
+    # Only the separators the reference names: str.split() would also cut at U+001C to U+001F.
+    return tuple(_WORD.findall(s))
 
 
 @builtin("trim", 1)
@@ -110,6 +112,9 @@ def fixed(x, digits):
     want("fixed", digits, "int")
     if digits < 0:
         raise Panic("fixed: negative number of digits")
+    if isinstance(x, int):
+        # An int is written exactly; going through float would change its digits.
+        return str(x) + ("." + "0" * digits if digits else "")
     return "%.*f" % (digits, x)
 
 

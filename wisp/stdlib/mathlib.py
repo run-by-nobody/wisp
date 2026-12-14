@@ -46,7 +46,11 @@ def round_(x):
     _finite("round", want_num("round", x))
     if isinstance(x, int):
         return x
-    return math.floor(x + 0.5) if x >= 0 else -math.floor(-x + 0.5)
+    # Compare the fraction exactly: floor(x + 0.5) rounds 0.49999999999999994 up to 1.
+    mag = abs(x)
+    whole = math.floor(mag)
+    nearest = whole + 1 if mag - whole >= 0.5 else whole
+    return nearest if x >= 0 else -nearest
 
 
 @builtin("sqrt", 1)
