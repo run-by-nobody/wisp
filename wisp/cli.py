@@ -27,6 +27,8 @@ def run_source(source, args, filename=None):
     try:
         Interpreter().run_tree(tree)
     except Panic as p:
+        if getattr(p, "syntax", False):     # a syntax error in an imported file (SPEC 9)
+            return _fail("syntax error: %s" % p, 2)
         line = getattr(p, "line", None)
         notes = excerpt(line, source, filename) + result_note(getattr(p, "result", None), line)
         return _fail("panic: %s%s" % (where(line) + ": " if line else "", p), 2, notes)

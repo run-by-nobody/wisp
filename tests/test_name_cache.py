@@ -40,6 +40,25 @@ fn f() {
 print(f(), f())
 """, "[1, 1, 2, 2] [1, 1, 2, 2]")
 
+    def test_declaration_in_a_scope_nothing_was_opened_under(self):
+        # the closure of the first call reads the top-level x and warms the cache; the second
+        # call declares its own x in a scope that no block was opened under. That must still
+        # invalidate the cache (tests/bounty_xiao-me.wisp: prints 1, 1, 1 before the fix).
+        self.out("""
+let x = 1
+fn make(early) {
+  let f = fn() { x }
+  if early { return f }
+  let x = 99
+  f
+}
+let a = make(true)
+print(a())
+print(a())
+let b = make(false)
+print(b())
+""", "1", "1", "99")
+
     def test_let_in_a_loop_body(self):
         self.out("""
 let x = 1

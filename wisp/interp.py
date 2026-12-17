@@ -243,7 +243,7 @@ class Interpreter:
                 if LOST:
                     # an unhandled result that nothing can reach any more: report it now,
                     # when the statement that lost it ends (SPEC 7, earlier panic)
-                    raise self.lost(first_lost(), ": nothing can reach it any more", s.line, True)
+                    raise self.lost(first_lost(), ": nothing can reach it any more", s.line, False)
         except Panic:
             raise
         except ReturnSignal as r:
@@ -352,7 +352,10 @@ class Interpreter:
         try:
             stmts = parse(source, shown)
         except WispSyntaxError as e:
-            raise Panic("cannot import %s: syntax error: %s" % (path, e))
+            # SPEC 9: reported as a syntax error, at the position in the imported file
+            p = Panic(str(e))
+            p.syntax = True
+            raise p
         self.modules[full] = LOADING
         top = TopScope(self.globals)
         try:

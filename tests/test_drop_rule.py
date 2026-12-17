@@ -54,9 +54,10 @@ class DropRule(unittest.TestCase):
 
     def test_end_of_program_finds_what_no_name_reaches(self):
         # a lost result is reported when the statement that lost it ends (SPEC 7, earlier panic)
-        self.lost('fn f(xs) { 1 }\nlet n = f([fail("a")])', 2, 12, "nothing can reach it")
-        self.lost('var r = fail("first")\nr = ok(2)\nlet _ = r', 1, 9, "nothing can reach it")
-        self.lost('match ok(fail("inner")) {\n  ok(v) => print(1)\n  err(e) => print(2)\n}', 1, 10)
+        # SPEC 7: an unhandled result at a statement is reported at the statement
+        self.lost('fn f(xs) { 1 }\nlet n = f([fail("a")])', 2, 1, "nothing can reach it")
+        self.lost('var r = fail("first")\nr = ok(2)\nlet _ = r', 2, 1, "nothing can reach it")
+        self.lost('match ok(fail("inner")) {\n  ok(v) => print(1)\n  err(e) => print(2)\n}', 1, 1)
 
     def test_a_result_inside_a_handled_result_still_counts(self):
         self.lost('fn f() {\n  let r = ok(fail("in"))\n  let b = match r { ok(_) => 1, err(_) => 2 }\n  b\n}\n'
@@ -75,8 +76,8 @@ class DropRule(unittest.TestCase):
     def test_only_let_and_var_names_are_checked(self):
         # a parameter, a loop variable or a pattern name is a second name: its block does not
         # check it. The value is still unhandled: here it is lost when its statement ends.
-        self.lost('fn f(r) { 1 }\nprint(f(fail("x")))', 2, 9, "nothing can reach it")
-        self.lost('for r in each([1], fn(x) { ok(x) }) { print(1) }', 1, 28, "nothing can reach it")
+        self.lost('fn f(r) { 1 }\nprint(f(fail("x")))', 2, 1, "nothing can reach it")
+        self.lost('for r in each([1], fn(x) { ok(x) }) { print(1) }', 1, 1, "nothing can reach it")
         # still reachable through a name at the end: the end of the program reports it
         self.lost('fn f(r) { 1 }\nlet r = fail("x")\nprint(f(r))', 2, 9, "the program ended")
         self.out('fn f(r) { 1 }\nlet r = fail("x")\nprint(f(r))\nprint(r)', "1", 'err("x")')
@@ -102,7 +103,7 @@ class DropRule(unittest.TestCase):
         with self.assertRaises(Panic) as cm:
             run('var r = fail("first")\nr = ok(2)\nlet _ = r\nprint("still running")', out)
         self.assertIn("nothing can reach it", str(cm.exception))
-        self.assertEqual(int(cm.exception.line), 1)
+        self.assertEqual(int(cm.exception.line), 2)
         self.assertEqual(out, [])
 
     def test_a_million_lost_results_do_not_pile_up(self):
